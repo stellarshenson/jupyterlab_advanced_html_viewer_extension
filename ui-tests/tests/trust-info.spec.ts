@@ -12,8 +12,8 @@ import {
 } from './helpers';
 
 /**
- * The More info link beside the trust controls (ACC-VIEW-97): a dialog read
- * from the file text that changes nothing.
+ * The More info link at the right of the toolbar (ACC-VIEW-97): a dialog
+ * read from the file text that changes nothing.
  */
 
 test.use({ ...labFixtures, mockSettings: settings() });
@@ -84,12 +84,6 @@ test('ACC-VIEW-97 More info lists what an untrusted page asks for and trusts not
   const file = fixture(tmpPath, 'asks');
   writeFile(file, PAGE);
   await openViewer(page, file, 'The page asks for things.');
-  // The link sits right after the Always trust box.
-  await expect(
-    toolbar(page).locator(
-      '[data-jp-item-name="alwaysTrust"] + [data-jp-item-name="moreInfo"]'
-    )
-  ).toHaveCount(1);
   await expect(moreInfo(page)).toHaveText('More info');
   await expect(moreInfo(page)).toHaveAttribute('title', /.+/);
 

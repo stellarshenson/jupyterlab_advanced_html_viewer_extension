@@ -2,6 +2,22 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.0.100] - 2026-12-02
+
+### Added
+
+- Pasting a file or a screenshot into a comment writes it into the clippings folder and inserts the file's absolute path as plain text, through `jupyterlab_advanced_paste_content_extension`
+- A page that hides a marked passage, such as a slide deck, can listen for `jp-ahv-reveal` to switch to its own view when a note is chosen
+
+### Changed
+
+- The marks and comments toolbar button is drawn as the 2A speech bubble; hidden, a diagonal slash cuts a transparent gap through the bubble
+- More info sits at the right end of the viewer toolbar behind a flexible space, so the trust controls stay together
+
+### Fixed
+
+- Choosing a note whose marked passage is hidden now shows it: the viewer asks the page to reveal the passage, then scrolls to and flashes it
+
 ## [1.0.93] - 2026-12-02
 
 ### Changed

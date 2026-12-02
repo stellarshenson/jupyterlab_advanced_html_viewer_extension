@@ -72,6 +72,40 @@ import { AdvancedHTMLViewer, IPage } from './viewer';
 export const MARK_ORIGIN = 'jupyterlab_advanced_html_viewer_extension:mark';
 
 /**
+ * Event a page listens for when the reader chooses a note whose passage the
+ * page hides, such as a slide deck that shows one slide at a time. The
+ * detail names the passage element, and a page that answers shows it before
+ * the viewer scrolls to and flashes the passage.
+ */
+export const REVEAL_EVENT = 'jp-ahv-reveal';
+
+/** The window of a page, with the constructor the event is made by. */
+type PageWindow = Window & { CustomEvent: typeof CustomEvent };
+
+/** The element a range starts in, null for one outside an element. */
+function startElement(range: Range): Element | null {
+  const start = range.startContainer;
+  return start.nodeType === Node.ELEMENT_NODE
+    ? (start as Element)
+    : start.parentElement;
+}
+
+/**
+ * Whether a passage takes no place on the page: its element or an ancestor
+ * is not displayed or not visible. Visibility inherits, so the walk up to the
+ * document element is enough.
+ */
+export function passageHidden(win: Window, range: Range): boolean {
+  for (let at = startElement(range); at; at = at.parentElement) {
+    const style = win.getComputedStyle(at);
+    if (style.display === 'none' || style.visibility === 'hidden') {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Handle written on a note line while the author setting is empty; the
  * reader is asked for a handle the first time they write a note.
  */
@@ -618,14 +652,29 @@ export class NotesController implements IDisposable {
     }
   }
 
-  /** Scroll a mark's passage to the middle of the page and flash it. */
+  /**
+   * Scroll a mark's passage to the middle of the page and flash it. A
+   * passage its page hides asks the page to show it first, through
+   * REVEAL_EVENT, so a slide deck can switch to the slide; the scroll and the
+   * flash then land on the passage the page just showed.
+   */
   reveal(id: string): void {
     const found = this._rangesOf(id);
     if (!found) {
       return;
     }
     const { win, ranges } = found;
-    const rect = ranges[0].getBoundingClientRect();
+    const range = ranges[0];
+    if (passageHidden(win, range)) {
+      win.dispatchEvent(
+        new (win as PageWindow).CustomEvent(REVEAL_EVENT, {
+          detail: { element: startElement(range), range },
+          bubbles: true,
+          cancelable: true
+        })
+      );
+    }
+    const rect = range.getBoundingClientRect();
     win.scrollBy({ top: rect.top + rect.height / 2 - win.innerHeight / 2 });
     flash(win, ranges);
   }

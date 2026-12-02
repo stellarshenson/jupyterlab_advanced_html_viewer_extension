@@ -7,6 +7,7 @@ const esModules = [
   '@jupyter/ydoc',
   '@jupyterlab/',
   '@microsoft/fast-',
+  '@stellarshenson/',
   'exenv-es6',
   'lib0',
   'nanoid',

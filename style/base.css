@@ -789,9 +789,9 @@ body[data-jp-theme-light='false']
 }
 
 /*
- | The More info link after the Always trust box (ACC-VIEW-97): a button that
- | reads as the toolbar's other text, underlined as a link. The dialog breaks
- | a long address rather than widen past the screen.
+ | The More info link at the right of the toolbar (ACC-VIEW-97): a button
+ | that reads as the toolbar's other text, underlined as a link. The dialog
+ | breaks a long address rather than widen past the screen.
  */
 .jp-AdvancedHtml-moreInfo {
   padding: 0 4px;

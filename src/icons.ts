@@ -116,6 +116,49 @@ export const CROSSED_EYE_ICON = new LabIcon({
 });
 
 /**
+ * A speech bubble in the 16 by 16 box of a menu icon, drawn in the current
+ * colour so it follows the button it sits in. The bubble stands for the
+ * marks and comments, and the diagonal slash says they are hidden. Hidden,
+ * the bubble's own strokes stop short of the slash, so the gap takes the
+ * colour of whatever bar holds the button instead of painting over it.
+ *
+ * The gap is the 3.2-wide band around the slash line x + y = 16, whose
+ * edges are x + y = 16 - 1.6 sqrt(2) and x + y = 16 + 1.6 sqrt(2). A cut
+ * end sits 0.75 sqrt(2) outside its edge along the stroke, so the round cap
+ * (radius 0.75) touches the band and never enters it. The second text line
+ * lies wholly inside that clearance and is dropped.
+ */
+function bubble(hidden: boolean): string {
+  const stroke =
+    'fill="none" stroke="currentColor" stroke-width="1.5" ' +
+    'stroke-linecap="round" stroke-linejoin="round"';
+  const outline = hidden
+    ? 'M9.1765 3.5H2.5V10H2.6765M13.5 5.8235V10H11L8.5 12.5V10.8235'
+    : 'M2.5 3.5h11v6.5h-2.5L8.5 12.5V10H2.5z';
+  const text = hidden ? 'M4.5 6H6.6765' : 'M4.5 6h7M4.5 8.3h4';
+  const slash = `<path d="M2.5 13.5l11-11" ${stroke}/>`;
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
+    `<path d="${outline}" ${stroke}/>` +
+    `<path d="${text}" ${stroke}/>` +
+    (hidden ? slash : '') +
+    '</svg>'
+  );
+}
+
+/** The bubble the toolbar carries while the marks and comments show. */
+export const MARKS_VISIBLE_ICON = new LabIcon({
+  name: 'jupyterlab_advanced_html_viewer_extension:marks-visible',
+  svgstr: bubble(false)
+});
+
+/** The bubble the toolbar carries while the marks and comments are hidden. */
+export const MARKS_HIDDEN_ICON = new LabIcon({
+  name: 'jupyterlab_advanced_html_viewer_extension:marks-hidden',
+  svgstr: bubble(true)
+});
+
+/**
  * The control on the minimap strip that expands the panel: a caret pointing
  * the way the panel grows, into the preview on its left.
  */

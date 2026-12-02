@@ -26,6 +26,7 @@ import {
   IThemeManager,
   WidgetTracker
 } from '@jupyterlab/apputils';
+import { PathExt } from '@jupyterlab/coreutils';
 import { IHTMLViewerTracker } from '@jupyterlab/htmlviewer';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { ITranslator, nullTranslator } from '@jupyterlab/translation';
@@ -37,11 +38,11 @@ import * as React from 'react';
 import { NoteHandle } from './handle';
 // eslint-disable-next-line jupyter/prefer-lazy-imports -- activation gives the commands and the Mark menu their icons at once
 import {
-  CROSSED_EYE_ICON,
   MARK_ICONS,
   MARK_MENU_ICON,
+  MARKS_HIDDEN_ICON,
+  MARKS_VISIBLE_ICON,
   NOTE_ICON,
-  OPEN_EYE_ICON,
   PANEL_ICONS
 } from './icons';
 // eslint-disable-next-line jupyter/prefer-lazy-imports -- activation builds the Mark menu from the colours at once
@@ -302,13 +303,15 @@ const plugin: JupyterFrontEndPlugin<void> = {
           setState: state => void notes.setPanelState(state)
         },
         state: notes.panelState,
+        folder: PathExt.dirname(viewer.context.path),
+        serverSettings: app.serviceManager.serverSettings,
         trans,
         locale: language
       });
       installNotesPanel(viewer, panel);
 
-      // Hides and shows every mark and comment of this view. The eye says
-      // what the mark is now: open while they show, crossed out while hidden.
+      // Hides and shows every mark and comment of this view. The bubble says
+      // what the button is for; its slash says the marks are hidden.
       const visibility = ReactWidget.create(
         React.createElement(UseSignal<NotesController, void>, {
           signal: notes.changed,
@@ -316,7 +319,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
           children: () =>
             toolbarButton({
               className: VISIBILITY_CLASS,
-              icon: notes.visible ? OPEN_EYE_ICON : CROSSED_EYE_ICON,
+              icon: notes.visible ? MARKS_VISIBLE_ICON : MARKS_HIDDEN_ICON,
               onClick: () => {
                 notes.visible = !notes.visible;
               },
@@ -326,8 +329,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
             })
         })
       );
-      // Immediately before the full-screen button, the last control the
-      // factory adds.
+      // Immediately before the full-screen button.
       viewer.toolbar.insertBefore('fullScreen', 'visibility', visibility);
 
       const sync = (): void => {

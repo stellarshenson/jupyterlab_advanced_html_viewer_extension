@@ -39,6 +39,7 @@ import {
   IFrame,
   ReactWidget,
   refreshIcon,
+  Toolbar,
   ToolbarButtonComponent,
   UseSignal
 } from '@jupyterlab/ui-components';
@@ -1172,7 +1173,7 @@ export function createTrustToggle(
 }
 
 /**
- * The link after the Always trust box that opens the More info dialog: a
+ * The link at the right of the toolbar that opens the More info dialog: a
  * plain button styled as a link, as ACC-VIEW-97 asks.
  */
 export function createMoreInfoButton(
@@ -1239,12 +1240,14 @@ export class AdvancedHTMLViewerFactory extends ABCWidgetFactory<
         widget: createTrustToggle(widget, this.translator)
       },
       {
-        name: 'moreInfo',
-        widget: createMoreInfoButton(widget, this.translator)
-      },
-      {
         name: 'fullScreen',
         widget: createFullScreenButton(widget, this.translator)
+      },
+      // The spacer grows, so More info sits at the right edge.
+      { name: 'spacer', widget: Toolbar.createSpacerItem() },
+      {
+        name: 'moreInfo',
+        widget: createMoreInfoButton(widget, this.translator)
       }
     ];
   }

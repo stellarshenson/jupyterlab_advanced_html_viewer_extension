@@ -1,6 +1,11 @@
 import { Signal } from '@lumino/signaling';
 
-import { carrySpan, NotesController } from '../notes';
+import {
+  carrySpan,
+  NotesController,
+  passageHidden,
+  REVEAL_EVENT
+} from '../notes';
 import { paint } from '../paint';
 import { fetchAPI, trustSignature } from '../request';
 import { analyse } from '../source';
@@ -374,5 +379,94 @@ describe('carrying a selected span across a change loaded from disk', () => {
   it('gives up on a span the change reached', () => {
     const after = before.replace('this passage', 'that passage');
     expect(carrySpan(before, after, span)).toBeNull();
+  });
+});
+
+describe('revealing a passage its page hides', () => {
+  const id = '1b4e28ba-2fa1-41d2-883f-0016d3cca427';
+
+  /** The page of a source, with a stand-in window that records the ask. */
+  function pageViewer(source: string): any {
+    const viewer = fakeViewer(source);
+    const analysis = analyse(source, {
+      scripting: false,
+      base: null,
+      extra: ''
+    });
+    const pageDocument = new DOMParser().parseFromString(
+      analysis.page,
+      'text/html'
+    );
+    // jsdom has no layout: reveal only reads a range's box.
+    Object.getPrototypeOf(pageDocument.createRange()).getBoundingClientRect =
+      () => ({ top: 300, height: 20, bottom: 320 }) as DOMRect;
+    const dispatched: CustomEvent[] = [];
+    viewer.page = {
+      window: {
+        getSelection: () => null,
+        getComputedStyle: (element: HTMLElement) => ({
+          display: element.style.display || 'block',
+          visibility: element.style.visibility || 'visible'
+        }),
+        CustomEvent: window.CustomEvent,
+        dispatchEvent: (event: Event) => {
+          dispatched.push(event as CustomEvent);
+          return true;
+        },
+        scrollBy: jest.fn(),
+        scrollY: 0,
+        innerHeight: 600
+      },
+      document: pageDocument,
+      analysis
+    };
+    viewer.showsSameText = () => true;
+    viewer.dispatched = dispatched;
+    return viewer;
+  }
+
+  const source = (body: string): string => `<!DOCTYPE html>\n${body}\n`;
+  const marked = (): string =>
+    `<p><!-- mark:${id} note colour=yellow -->world<!-- /mark:${id} --></p>`;
+
+  it('ACC-PANEL-127-REVEAL-EVENT reports the passage hidden under display:none or visibility:hidden and not otherwise', () => {
+    const cases: [string, boolean][] = [
+      [`<div style="display: none">${marked()}</div>`, true],
+      [`<div style="visibility: hidden">${marked()}</div>`, true],
+      [`<div>${marked()}</div>`, false]
+    ];
+    for (const [body, hidden] of cases) {
+      const viewer = pageViewer(source(body));
+      const range = (viewer.page.document as Document).createRange();
+      range.selectNodeContents(
+        (viewer.page.document as Document).querySelector('p')!.firstChild!
+      );
+      expect(passageHidden(viewer.page.window, range)).toBe(hidden);
+    }
+  });
+
+  it('ACC-PANEL-127-REVEAL-EVENT dispatches the event for a hidden passage and not for a visible one', async () => {
+    const hidden = pageViewer(
+      source(`<div style="display: none">${marked()}</div>`)
+    );
+    const hiddenController = await controllerOf(hidden);
+    hiddenController.reveal(id);
+    expect(hidden.dispatched).toHaveLength(1);
+    const event = hidden.dispatched[0] as CustomEvent;
+    expect(event.type).toBe(REVEAL_EVENT);
+    expect(event.bubbles).toBe(true);
+    expect(event.cancelable).toBe(true);
+    const detail = event.detail as { element: Element; range: Range };
+    expect(detail.element).toBe(hidden.page.document.querySelector('p'));
+    expect(detail.range.toString()).toBe('world');
+    expect(hidden.page.window.scrollBy).toHaveBeenCalledTimes(1);
+    hiddenController.dispose();
+
+    const shown = pageViewer(source(`<div>${marked()}</div>`));
+    const shownController = await controllerOf(shown);
+    shownController.reveal(id);
+    expect(shown.dispatched).toHaveLength(0);
+    expect(shown.page.window.scrollBy).toHaveBeenCalledTimes(1);
+    shownController.dispose();
   });
 });

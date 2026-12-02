@@ -19,6 +19,7 @@
  * docs/acc-crit-advanced-markdown-viewer.md and docs/defects.md.
  */
 
+import type { ServerConnection } from '@jupyterlab/services';
 import { nullTranslator, TranslationBundle } from '@jupyterlab/translation';
 import { Message, MessageLoop } from '@lumino/messaging';
 import { BoxLayout, BoxPanel, Widget } from '@lumino/widgets';
@@ -46,6 +47,7 @@ import {
   PanelState,
   sameNote
 } from './marks';
+import { onPaste } from './paste';
 
 /** Class on the panel's own node. */
 export const PANEL_CLASS = 'jp-AdvancedHtml-notes';
@@ -256,6 +258,16 @@ export interface INotesPanelOptions {
   handlers: INotesPanelHandlers;
   /** State the panel opens in. */
   state: PanelState;
+  /**
+   * The folder a paste falls back to when the clippings folder is
+   * unavailable; empty when the panel knows no file (ACC-PANEL-126-PASTE).
+   */
+  folder?: string;
+  /**
+   * The server a pasted file is written through. Without one, a paste stays
+   * the browser's own.
+   */
+  serverSettings?: ServerConnection.ISettings;
   /** Translates the panel's labels; without one they stay in English. */
   trans?: TranslationBundle;
   /**
@@ -416,6 +428,8 @@ export class NotesPanel extends Widget {
       options.trans ??
       nullTranslator.load('jupyterlab_advanced_html_viewer_extension');
     this._locale = localeTag(options.locale ?? '');
+    this._folder = options.folder ?? '';
+    this._serverSettings = options.serverSettings ?? null;
 
     this._count = document.createElement('span');
     this._count.className = COUNT_CLASS;
@@ -1334,6 +1348,14 @@ export class NotesPanel extends Widget {
       this._entry = { ...entry, text: text.value };
       grow();
     });
+    // A pasted file or screenshot is written as a clipping and its absolute
+    // path lands here as plain text (ACC-PANEL-126-PASTE).
+    const serverSettings = this._serverSettings;
+    if (serverSettings) {
+      text.addEventListener('paste', event =>
+        onPaste(event, text, { folder: this._folder, serverSettings })
+      );
+    }
     // A restored draft is measured once the form is in the document.
     void Promise.resolve().then(grow);
     form.appendChild(text);
@@ -1410,6 +1432,8 @@ export class NotesPanel extends Widget {
   private readonly _handlers: INotesPanelHandlers;
   private readonly _trans: TranslationBundle;
   private readonly _locale: string | undefined;
+  private readonly _folder: string;
+  private readonly _serverSettings: ServerConnection.ISettings | null;
   private readonly _count: HTMLElement;
   private readonly _body: HTMLElement;
   private readonly _closedHint: HTMLElement;

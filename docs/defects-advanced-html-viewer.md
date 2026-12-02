@@ -477,6 +477,13 @@ The list of marks and their notes beside the page
   - test-tags: UNIT
   - log: 2026-11-16T06:06:55Z @kj added
   - log: 2026-11-16T06:21:15Z @kj closed
+- [x] `DEF-PANEL-74-REVEAL-SLIDE` **Clicking a note does not show the slide holding its mark** - MAJOR; a note whose mark sits in a slide that is not active scrolls and flashes the hidden slide; the deck hides every other slide and switches them from its own script, so nothing comes into view; reveal reaches only a passage that is already visible
+  - evidence: Rendered on 1.0.99: a deck copy with one mark on slide 4; from Cover (slide 1) one click on the row switched to The task (slide 4), passage painted; screenshots tmp/workflows/deck-reveal-listener/logs/reveal-before.png and reveal-after.png; full Galata 170 passed
+  - repro: open /home/lab/workspace/delaval/cognitive-platform/graph-engine/datascience/reports/nba-next-best-action-prototype-2026-12-02.html, stay on slide 1, click the notes row whose mark is on slide 3 (04 - The task); the page stays on slide 1
+  - test-tags: FUNCTIONAL
+  - root-cause: 2026-12-02T13:45:12Z @kj likely cause: the deck keeps every non-active slide display:none or visibility:hidden behind a private show(n); reveal only scrolls and flashes, and no hook exists for the viewer to ask the deck to switch
+  - log: 2026-12-02T13:45:12Z @kj added
+  - log: 2026-12-02T15:10:53Z @kj closed
 
 ## Functional tests `TEST`
 

@@ -685,17 +685,36 @@ test('ACC-MARK-120-TOGGLE hides every mark and shows it again', async ({
     .toEqual(['apples and pears']);
   const before = fileText(file);
   await expect(eye(page)).toHaveAttribute('title', 'Hide marks and comments');
-  await expect(eye(page).locator('svg path')).toHaveCount(1);
+  // The bubble is two body paths in both states; the hidden state adds the
+  // slash and cuts the gap into those paths. No mask and no id may appear
+  // anywhere in the icon, so the markup every viewer tab shares cannot
+  // resolve to another tab's copy.
+  await expect(eye(page).locator('svg path')).toHaveCount(2);
+  await expect(eye(page).locator('svg path[d="M2.5 13.5l11-11"]')).toHaveCount(
+    0
+  );
+  await expect(eye(page).locator('svg mask')).toHaveCount(0);
+  await expect(eye(page).locator('svg [id]')).toHaveCount(0);
 
   await eye(page).click();
   await expect(eye(page)).toHaveAttribute('title', 'Show marks and comments');
-  await expect(eye(page).locator('svg path')).toHaveCount(2);
+  await expect(eye(page).locator('svg path')).toHaveCount(3);
+  await expect(eye(page).locator('svg path[d="M2.5 13.5l11-11"]')).toHaveCount(
+    1
+  );
+  await expect(eye(page).locator('svg mask')).toHaveCount(0);
+  await expect(eye(page).locator('svg [id]')).toHaveCount(0);
   await expect.poll(() => painted(page, 'jp-ahv-yellow')).toEqual([]);
   expect(fileText(file)).toBe(before);
 
   await eye(page).click();
   await expect(eye(page)).toHaveAttribute('title', 'Hide marks and comments');
-  await expect(eye(page).locator('svg path')).toHaveCount(1);
+  await expect(eye(page).locator('svg path')).toHaveCount(2);
+  await expect(eye(page).locator('svg path[d="M2.5 13.5l11-11"]')).toHaveCount(
+    0
+  );
+  await expect(eye(page).locator('svg mask')).toHaveCount(0);
+  await expect(eye(page).locator('svg [id]')).toHaveCount(0);
   await expect
     .poll(() => painted(page, 'jp-ahv-yellow'))
     .toEqual(['apples and pears']);

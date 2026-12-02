@@ -21,7 +21,8 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "jupyter_server>=2.21,<3"
+    "jupyter_server>=2.21,<3",
+    "jupyterlab_advanced_paste_content_extension>=1.0.17,<2"
 ]
 dynamic = ["version", "description", "authors", "urls", "keywords"]
 

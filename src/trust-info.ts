@@ -1,5 +1,5 @@
 /**
- * The More info dialog beside the trust controls (ACC-VIEW-97): what trust
+ * The More info dialog at the right of the toolbar (ACC-VIEW-97): what trust
  * allows, and what the file asks for, read from its text with the parser the
  * viewer uses. Nothing of the page runs, and the dialog changes nothing.
  */

@@ -654,6 +654,38 @@ test("ACC-VIEW-89 right-click in full screen opens the browser's menu", async ({
   );
 });
 
+test('ACC-VIEW-124-MOREINFO-RIGHT sits at the right of the toolbar', async ({
+  page,
+  tmpPath
+}) => {
+  const file = fixture(tmpPath, 'more-info-right');
+  writeFile(file, '<!DOCTYPE html>\n<p>The page with a toolbar.</p>\n');
+  await openViewer(page, file, 'The page with a toolbar.');
+  const toolbar = page.locator(`${SHOWN} .jp-Toolbar`);
+  // The More info item is the last item of the toolbar; the toolbar's own
+  // hidden responsive popup opener is not one of the viewer's items.
+  await expect(
+    toolbar
+      .locator(
+        '[data-jp-item-name]:not([data-jp-item-name="toolbar-popup-opener"])'
+      )
+      .last()
+  ).toHaveAttribute('data-jp-item-name', 'moreInfo');
+  // The More info button's right edge (box.x + box.width) is compared with
+  // the toolbar's right edge: the toolbar pads its items by 2px on the
+  // right, so the two edges differ by at most 3px.
+  const box = (await toolbar.boundingBox())!;
+  const info = (await toolbar
+    .locator('.jp-AdvancedHtml-moreInfo')
+    .boundingBox())!;
+  expect(
+    Math.abs(box.x + box.width - (info.x + info.width))
+  ).toBeLessThanOrEqual(3);
+  // The More info button sits right of the full-screen button.
+  const full = (await fullScreenButton(page).boundingBox())!;
+  expect(info.x).toBeGreaterThanOrEqual(full.x + full.width);
+});
+
 for (const key of ['Enter', 'Space']) {
   test(`DEF-VIEW-52 ${key} on Trust HTML, reached with the keyboard, trusts the page once`, async ({
     page,
