@@ -691,6 +691,14 @@ Making, painting and opening marks in the rendered page
   - test-tags: FUNCTIONAL
   - log: 2026-12-02T00:46:04Z @kj added
   - log: 2026-12-02T09:45:42Z @kj closed: verified on build 1.0.90
+- [x] `ACC-MARK-123-POSITION` **Toggle sits before full screen** - MEDIUM; the marks and comments button sits immediately before the full-screen button on the viewer toolbar
+  - evidence: Galata 'ACC-MARK-123-POSITION sits before the full-screen button' passed in the full suite 166/166 on build 1.0.92: the full-screen toolbar item's index is the eye item's index plus 1; the other three visibility tests and history.spec 7/7 green
+  - test: Galata marks.spec 'ACC-MARK-123-POSITION': open a viewer, read the toolbar items in order and assert the full-screen item is the eye item's direct successor
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-02T10:13:11Z @kj added
+  - log: 2026-12-02T10:36:50Z @kj edited test "Galata marks.spec 'ACC-MARK-123-POSITION': open a viewer and compare the two toolbar buttons' left edges" -> "Galata marks.spec 'ACC-MARK-123-POSITION-POSITION': open a viewer, read the toolbar items in order and assert the full-screen item is the eye item's direct successor"
+  - log: 2026-12-02T10:36:53Z @kj edited test "Galata marks.spec 'ACC-MARK-123-POSITION-POSITION': open a viewer, read the toolbar items in order and assert the full-screen item is the eye item's direct successor" -> "Galata marks.spec 'ACC-MARK-123-POSITION': open a viewer, read the toolbar items in order and assert the full-screen item is the eye item's direct successor"
+  - log: 2026-12-02T10:36:53Z @kj closed: verified on build 1.0.92
 
 ## Notes panel `PANEL`
 

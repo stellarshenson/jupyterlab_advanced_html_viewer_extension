@@ -774,3 +774,29 @@ test('ACC-MARK-122-HIDDEN-PANEL hides the panel and the marking entries', async 
   await expect(badge).toBeVisible();
   await expect(panel).toBeHidden();
 });
+
+// The toolbar exposes its items as jp-Toolbar-item children in insertion
+// order, so the test compares their indexes rather than their boxes.
+test('ACC-MARK-123-POSITION sits before the full-screen button', async ({
+  page,
+  tmpPath
+}) => {
+  const file = fixture(tmpPath, 'visibility-position');
+  writeFile(file, MARKED);
+  await openViewer(page, file, 'apples and pears');
+  await expect(eye(page)).toBeVisible();
+  const items = await page
+    .locator(`${SHOWN} .jp-Toolbar`)
+    .evaluate((toolbar: Element) =>
+      Array.from(toolbar.children).map(child =>
+        child.querySelector('.jp-AdvancedHtml-visibility')
+          ? 'eye'
+          : child.querySelector('[title^="Show the page on the whole screen"]')
+            ? 'full'
+            : ''
+      )
+    );
+  const eyeIndex = items.indexOf('eye');
+  expect(eyeIndex).toBeGreaterThanOrEqual(0);
+  expect(items.indexOf('full')).toBe(eyeIndex + 1);
+});

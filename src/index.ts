@@ -326,8 +326,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
             })
         })
       );
-      // After the full-screen button, the last control the factory adds.
-      viewer.toolbar.insertAfter('fullScreen', 'visibility', visibility);
+      // Immediately before the full-screen button, the last control the
+      // factory adds.
+      viewer.toolbar.insertBefore('fullScreen', 'visibility', visibility);
 
       const sync = (): void => {
         panel.visible = notes.visible;

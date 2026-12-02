@@ -2,6 +2,12 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.0.93] - 2026-12-02
+
+### Changed
+
+- The eye button that hides and shows marks and comments now sits immediately before the full-screen button on the viewer toolbar
+
 ## [1.0.91] - 2026-12-02
 
 ### Added
