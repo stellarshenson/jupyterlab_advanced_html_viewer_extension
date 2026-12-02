@@ -27,6 +27,7 @@ Read an HTML file in JupyterLab and comment on it. The viewer trusts and refresh
 - **Only text written in the file takes a comment** - text a trusted page's scripts produce, and whatever an iframe, object or embed of the page shows, is refused
 - **Notes are stored in the file** - as HTML comments around the passage, which no browser shows, in the same form the advanced Markdown viewer writes
 - **Notes panel beside the page** - a comment and its replies per mark, with edit, delete, colour, close and a note on the whole document
+- **Hides marks and comments** - the eye button on the toolbar hides every mark, the notes tooltip and the notes panel at once; a second press shows them again, and the file and its markers are left as they are
 
 ## Agent skill
 

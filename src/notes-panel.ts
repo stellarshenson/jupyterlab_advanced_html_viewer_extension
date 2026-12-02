@@ -621,6 +621,20 @@ export class NotesPanel extends Widget {
     }
   }
 
+  /**
+   * Whether the marks and notes show. Off, the panel and its badge hide
+   * whatever the state, and the state they return to is kept.
+   */
+  get visible(): boolean {
+    return this._visible;
+  }
+  set visible(on: boolean) {
+    if (on !== this._visible) {
+      this._visible = on;
+      this._apply();
+    }
+  }
+
   /** A draft rebuilt while the tab was hidden is measured once it shows. */
   protected onAfterShow(msg: Message): void {
     super.onAfterShow(msg);
@@ -805,16 +819,18 @@ export class NotesPanel extends Widget {
     const active = document.activeElement;
     if (
       this.node.contains(active) &&
-      (this._state === 'hidden' || !this._body.contains(active))
+      (this._state === 'hidden' ||
+        !this._visible ||
+        !this._body.contains(active))
     ) {
-      if (this._state === 'hidden') {
+      if (this._state === 'hidden' || !this._visible) {
         this._view.focus();
       } else {
         this._close.focus({ preventScroll: true });
       }
     }
-    this.setHidden(this._state === 'hidden');
-    this.badge.hidden = this._state !== 'hidden';
+    this.setHidden(!this._visible || this._state === 'hidden');
+    this.badge.hidden = !this._visible || this._state !== 'hidden';
     // The badge hides with the state it opened; a focused badge hands the
     // focus to the Hide control, which the shown panel keeps. This runs after
     // the panel is shown, since a focus call into a hidden subtree does
@@ -1405,6 +1421,7 @@ export class NotesPanel extends Widget {
   private _entry: IEntry | null = null;
   private _grow: (() => void) | null = null;
   private _showClosed = false;
+  private _visible = true;
   private _showClosedControl: HTMLButtonElement;
   /** The mark whose colour list is rolled down, if any (ACC-NOTES-173). */
   private _picking: string | null = null;

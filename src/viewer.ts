@@ -1037,7 +1037,7 @@ export class AdvancedHTMLViewer extends DocumentWidget<
  * click the key makes (DEF-VIEW-52), so only the click runs it. From 4.6.5 the
  * component prevents that click, so the prevented key runs it.
  */
-function toolbarButton(
+export function toolbarButton(
   props: ToolbarButtonComponent.IProps
 ): React.ReactElement {
   return React.createElement(ToolbarButtonComponent, {

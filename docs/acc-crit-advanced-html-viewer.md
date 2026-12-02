@@ -672,6 +672,25 @@ Making, painting and opening marks in the rendered page
   - test-tags: FUNCTIONAL
   - log: 2026-09-28T13:04:08Z @kj added
   - log: 2026-09-28T13:54:28Z @kj closed: verified
+- [x] `ACC-MARK-120-TOGGLE` **Toolbar toggle for marks and comments** - MEDIUM; an eye button in the viewer toolbar hides every mark and comment at once, and a second press shows them again; the button's icon and tooltip name the state; the file and its markers are unchanged
+  - evidence: Galata 'ACC-MARK-120-TOGGLE hides every mark and shows it again' passed in the full suite 165/165: title flips Hide/Show, svg path count 1/2/1, painted mark [] while hidden and back, file bytes unchanged; Jest 19/19 suites 413/413
+  - test: Galata marks.spec 'ACC-MARK-120-TOGGLE': open a marked fixture, press the toolbar eye, assert no highlight ranges and the file text unchanged; press again, assert the mark painted
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-02T00:45:47Z @kj added
+  - log: 2026-12-02T00:45:58Z @kj edited test "Galata marks.spec 'ACC-MARK-120': open a marked fixture, press the toolbar eye, assert no highlight ranges and the file text unchanged; press again, assert the mark painted" -> "Galata marks.spec 'ACC-MARK-120-TOGGLE': open a marked fixture, press the toolbar eye, assert no highlight ranges and the file text unchanged; press again, assert the mark painted"
+  - log: 2026-12-02T09:45:39Z @kj closed: verified on build 1.0.90
+- [x] `ACC-MARK-121-HIDDEN-PAGE` **Hidden marks leave the page bare** - MEDIUM; hidden, no mark is painted, no note tooltip shows and a click on a marked passage opens no notes; shown, every mark is painted again
+  - evidence: Galata 'ACC-MARK-121-HIDDEN-PAGE leaves the page bare while hidden' passed in the full suite 165/165: no tooltip and no selected row or note entry while hidden; mark painted and tooltip shown after the second press
+  - test: Galata marks.spec 'ACC-MARK-121-HIDDEN-PAGE': hide, hover and click a marked passage, assert no tooltip and no open row; show, assert the tooltip
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-02T00:46:01Z @kj added
+  - log: 2026-12-02T09:45:42Z @kj closed: verified on build 1.0.90
+- [x] `ACC-MARK-122-HIDDEN-PANEL` **Hidden comments leave the panel and the entries away** - MEDIUM; hidden, the notes panel and its badge are hidden and Mark, Add Comment and the keyboard mark are unavailable; shown, the panel returns to the state it had
+  - evidence: Galata 'ACC-MARK-122-HIDDEN-PANEL hides the panel and the marking entries' passed in the full suite 165/165: panel and badge hidden, Mark and Add Comment absent, Ctrl+Shift+M writes nothing, panel state restored
+  - test: Galata marks.spec 'ACC-MARK-122-HIDDEN-PANEL': hide, assert panel and badge hidden and no Mark or Add Comment in the context menu and no mark from the keyboard; show, assert the panel state
+  - test-tags: FUNCTIONAL
+  - log: 2026-12-02T00:46:04Z @kj added
+  - log: 2026-12-02T09:45:42Z @kj closed: verified on build 1.0.90
 
 ## Notes panel `PANEL`
 

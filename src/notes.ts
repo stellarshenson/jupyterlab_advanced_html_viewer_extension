@@ -446,6 +446,24 @@ export class NotesController implements IDisposable {
     this._changed.emit();
   }
 
+  /**
+   * Whether the marks and their comments show. Off, no mark is painted and
+   * no tooltip or notes act; the file is not touched.
+   */
+  get visible(): boolean {
+    return this._visible;
+  }
+  set visible(value: boolean) {
+    if (value === this._visible) {
+      return;
+    }
+    this._visible = value;
+    this._tooltip.hidden = true;
+    this._paint();
+    this._readSelection();
+    this._changed.emit();
+  }
+
   /** Remove a mark: both markers go and the passage stays. */
   async remove(id: string): Promise<void> {
     const mark = this._marks.find(found => found.id === id);
@@ -921,7 +939,7 @@ export class NotesController implements IDisposable {
       return;
     }
     const groups = new Map<string, Range[]>();
-    if (this._map) {
+    if (this._map && this._visible) {
       for (const mark of this._listed) {
         if (!mark.passage || mark.unanchored || !known(mark)) {
           continue;
@@ -967,13 +985,18 @@ export class NotesController implements IDisposable {
    * refused one.
    */
   private _showSelection(): void {
-    const result = this._selection?.result;
+    // Hidden marks take no comment, so the page carries no marking state
+    // either: the Mark submenu is offered on the selecting class alone.
+    const result = this._visible ? this._selection?.result : undefined;
     this._viewer.toggleClass(SELECTING_CLASS, !!result && 'span' in result);
     this._viewer.toggleClass(REFUSED_CLASS, !!result && 'refused' in result);
   }
 
   /** The shown marks whose passage holds the character under the pointer. */
   private _marksAt(event: MouseEvent): IListedMark[] {
+    if (!this._visible) {
+      return [];
+    }
     const page = this._page;
     const map = this._map;
     if (!page || !map) {
@@ -1216,6 +1239,7 @@ export class NotesController implements IDisposable {
   private _panelChosen = false;
   private _trust: string | null = null;
   private _showClosed = false;
+  private _visible = true;
   private _selection: ISelectionRecord | null = null;
   private _routeAbsent = false;
   private _tooltip: HTMLElement;

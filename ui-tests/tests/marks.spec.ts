@@ -2,6 +2,7 @@ import { expect, test } from '@jupyterlab/galata';
 
 import {
   FRAME,
+  SHOWN,
   choose,
   closeMenus,
   entry,
@@ -656,4 +657,120 @@ test('DEF-MARK-55 a press while a change above types in keeps the drag and the c
   await page.mouse.click(link.x, link.y);
   const clicks = await inFrame<number>(page, 'return win.clicks;');
   expect({ selected, clicks }).toEqual({ selected: 'oranges', clicks: 1 });
+});
+
+/**
+ * A page holding one mark with one note around "apples and pears", which is
+ * what the visibility tests hide and show.
+ */
+const MARKED = PAGE.replace(
+  'apples and pears',
+  `<!-- mark:1b4e28ba-2fa1-41d2-883f-0016d3cca427 note colour=yellow
+@kj 2026-09-28T10:00:00Z: Say which orchard.
+-->apples and pears<!-- /mark:1b4e28ba-2fa1-41d2-883f-0016d3cca427 -->`
+);
+
+/** The toolbar button that hides and shows every mark and comment. */
+const eye = (page: any) => page.locator(`${SHOWN} .jp-AdvancedHtml-visibility`);
+
+test('ACC-MARK-120-TOGGLE hides every mark and shows it again', async ({
+  page,
+  tmpPath
+}) => {
+  const file = fixture(tmpPath, 'visibility');
+  writeFile(file, MARKED);
+  await openViewer(page, file, 'apples and pears');
+  await expect
+    .poll(() => painted(page, 'jp-ahv-yellow'))
+    .toEqual(['apples and pears']);
+  const before = fileText(file);
+  await expect(eye(page)).toHaveAttribute('title', 'Hide marks and comments');
+  await expect(eye(page).locator('svg path')).toHaveCount(1);
+
+  await eye(page).click();
+  await expect(eye(page)).toHaveAttribute('title', 'Show marks and comments');
+  await expect(eye(page).locator('svg path')).toHaveCount(2);
+  await expect.poll(() => painted(page, 'jp-ahv-yellow')).toEqual([]);
+  expect(fileText(file)).toBe(before);
+
+  await eye(page).click();
+  await expect(eye(page)).toHaveAttribute('title', 'Hide marks and comments');
+  await expect(eye(page).locator('svg path')).toHaveCount(1);
+  await expect
+    .poll(() => painted(page, 'jp-ahv-yellow'))
+    .toEqual(['apples and pears']);
+  expect(fileText(file)).toBe(before);
+});
+
+test('ACC-MARK-121-HIDDEN-PAGE leaves the page bare while hidden', async ({
+  page,
+  tmpPath
+}) => {
+  const file = fixture(tmpPath, 'bare-page');
+  writeFile(file, MARKED);
+  await openViewer(page, file, 'apples and pears');
+  const tooltip = page.locator('.jp-AdvancedHtml-tooltip');
+  const over = await pointAt(page, 'apples', 2);
+
+  await eye(page).click();
+  await page.mouse.move(over.x, over.y);
+  await expect(tooltip).toBeHidden();
+  await page.mouse.click(over.x, over.y);
+  await expect(page.locator('.jp-AdvancedHtml-notesRow-selected')).toHaveCount(
+    0
+  );
+  await expect(page.locator('.jp-AdvancedHtml-notesEntry')).toHaveCount(0);
+
+  await eye(page).click();
+  await expect
+    .poll(() => painted(page, 'jp-ahv-yellow'))
+    .toEqual(['apples and pears']);
+  await page.mouse.move(over.x, over.y);
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveText('kj: Say which orchard.');
+});
+
+test('ACC-MARK-122-HIDDEN-PANEL hides the panel and the marking entries', async ({
+  page,
+  tmpPath
+}) => {
+  const file = fixture(tmpPath, 'hidden-panel');
+  writeFile(file, MARKED);
+  await openViewer(page, file, 'apples and pears');
+  const panel = page.locator(`${SHOWN} .jp-AdvancedHtml-notes`);
+  const badge = page.locator(`${SHOWN} .jp-AdvancedHtml-notesBadge`);
+  // A file holding a mark opens with its panel expanded, listing the mark.
+  await expect(panel).toBeVisible();
+  await expect(rows(page)).toHaveCount(1);
+
+  await eye(page).click();
+  await expect(panel).toBeHidden();
+  await expect(badge).toBeHidden();
+
+  // Neither menu entry nor the keyboard may write a mark while hidden.
+  const before = fileText(file);
+  const at = await select(page, 'plums');
+  await openMenu(page, at);
+  await expect(entry(page, 'Mark')).toBeHidden();
+  await expect(entry(page, 'Add Comment')).toBeHidden();
+  await closeMenus(page);
+  await page.keyboard.press('Control+Shift+M');
+  await page.waitForTimeout(500);
+  expect(fileText(file)).toBe(before);
+
+  // Shown again, the panel returns to the state it had, expanded.
+  await eye(page).click();
+  await expect(panel).toBeVisible();
+  await expect(rows(page)).toHaveCount(1);
+
+  // With the panel closed and its badge showing, hiding the marks takes the
+  // badge too, and showing them brings it back while the panel stays closed.
+  await page.locator(`${SHOWN} .jp-AdvancedHtml-notesClose`).click();
+  await expect(panel).toBeHidden();
+  await expect(badge).toBeVisible();
+  await eye(page).click();
+  await expect(badge).toBeHidden();
+  await eye(page).click();
+  await expect(badge).toBeVisible();
+  await expect(panel).toBeHidden();
 });

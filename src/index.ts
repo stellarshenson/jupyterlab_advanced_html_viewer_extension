@@ -29,13 +29,21 @@ import {
 import { IHTMLViewerTracker } from '@jupyterlab/htmlviewer';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
 import { ITranslator, nullTranslator } from '@jupyterlab/translation';
-import { html5Icon } from '@jupyterlab/ui-components';
+import { html5Icon, ReactWidget, UseSignal } from '@jupyterlab/ui-components';
 import { Menu } from '@lumino/widgets';
+import * as React from 'react';
 
 // eslint-disable-next-line jupyter/prefer-lazy-imports -- activation builds the note handle at once
 import { NoteHandle } from './handle';
 // eslint-disable-next-line jupyter/prefer-lazy-imports -- activation gives the commands and the Mark menu their icons at once
-import { MARK_ICONS, MARK_MENU_ICON, NOTE_ICON, PANEL_ICONS } from './icons';
+import {
+  CROSSED_EYE_ICON,
+  MARK_ICONS,
+  MARK_MENU_ICON,
+  NOTE_ICON,
+  OPEN_EYE_ICON,
+  PANEL_ICONS
+} from './icons';
 // eslint-disable-next-line jupyter/prefer-lazy-imports -- activation builds the Mark menu from the colours at once
 import {
   DEFAULT_COLOUR,
@@ -62,6 +70,7 @@ import { applySwatchColours } from './swatch';
 import {
   AdvancedHTMLViewer,
   AdvancedHTMLViewerFactory,
+  toolbarButton,
   VIEWER_CLASS
 } from './viewer';
 
@@ -99,6 +108,9 @@ const MARKING_SELECTOR = `.${SELECTING_CLASS}.${VIEWER_CLASS} iframe`;
 
 /** A row of the notes panel. */
 const ROW_SELECTOR = `.${PANEL_CLASS} .${ROW_CLASS}`;
+
+/** The toolbar button that hides and shows every mark and comment. */
+const VISIBILITY_CLASS = 'jp-AdvancedHtml-visibility';
 
 /** The order the context menu offers the three panel states in. */
 const PANEL_ORDER: PanelState[] = ['expanded', 'minimap', 'hidden'];
@@ -237,6 +249,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
       notes: NotesController,
       colour: MarkColour
     ): Promise<void> => {
+      if (!notes.visible) {
+        return;
+      }
       const selection = notes.selection;
       if (!selection) {
         return;
@@ -292,7 +307,30 @@ const plugin: JupyterFrontEndPlugin<void> = {
       });
       installNotesPanel(viewer, panel);
 
+      // Hides and shows every mark and comment of this view. The eye says
+      // what the mark is now: open while they show, crossed out while hidden.
+      const visibility = ReactWidget.create(
+        React.createElement(UseSignal<NotesController, void>, {
+          signal: notes.changed,
+          initialSender: notes,
+          children: () =>
+            toolbarButton({
+              className: VISIBILITY_CLASS,
+              icon: notes.visible ? OPEN_EYE_ICON : CROSSED_EYE_ICON,
+              onClick: () => {
+                notes.visible = !notes.visible;
+              },
+              tooltip: notes.visible
+                ? trans.__('Hide marks and comments')
+                : trans.__('Show marks and comments')
+            })
+        })
+      );
+      // After the full-screen button, the last control the factory adds.
+      viewer.toolbar.insertAfter('fullScreen', 'visibility', visibility);
+
       const sync = (): void => {
+        panel.visible = notes.visible;
         panel.state = notes.panelState;
         panel.showClosed = notes.showClosed;
         panel.setMarks(
@@ -340,8 +378,11 @@ const plugin: JupyterFrontEndPlugin<void> = {
     /** The target while its page holds a selection of file text. */
     const marking = (menu: boolean): IAttachment | null => {
       const attachment = target(menu);
-      const selection = attachment?.notes.selection;
-      return attachment && selection && 'span' in selection ? attachment : null;
+      if (!attachment?.notes.visible) {
+        return null;
+      }
+      const selection = attachment.notes.selection;
+      return selection && 'span' in selection ? attachment : null;
     };
 
     app.commands.addCommand(COMMANDS.mark, {
@@ -369,12 +410,18 @@ const plugin: JupyterFrontEndPlugin<void> = {
         }
       },
       // The key runs on a refused selection too, to say why it takes no
-      // mark; the palette offers the command only for file text.
-      isEnabled: args =>
-        (args._luminoEvent as { type?: string } | undefined)?.type ===
-        'keybinding'
-          ? !!target(false)?.notes.selection
-          : marking(false) !== null,
+      // mark; the palette offers the command only for file text. Neither
+      // runs while the marks are hidden.
+      isEnabled: args => {
+        const attachment = target(false);
+        if (!attachment?.notes.visible) {
+          return false;
+        }
+        return (args._luminoEvent as { type?: string } | undefined)?.type ===
+          'keybinding'
+          ? !!attachment.notes.selection
+          : marking(false) !== null;
+      },
       execute: async args => {
         const attachment = target(false);
         if (attachment) {

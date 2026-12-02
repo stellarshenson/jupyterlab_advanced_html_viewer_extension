@@ -2,6 +2,12 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.0.91] - 2026-12-02
+
+### Added
+
+- An eye button on the viewer toolbar hides every mark and comment of a view at once: no mark painted, no note tooltip, the notes panel and its badge hidden, and Mark, Add Comment and the keyboard mark unavailable; a second press shows them again, the panel in the state it had, and the file keeps its markers and bytes
+
 ## [1.0.88] - 2026-11-20
 
 ### Changed

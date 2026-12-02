@@ -1,8 +1,15 @@
 import { Signal } from '@lumino/signaling';
 
 import { carrySpan, NotesController } from '../notes';
+import { paint } from '../paint';
 import { fetchAPI, trustSignature } from '../request';
+import { analyse } from '../source';
 import { applyEdits } from '../store';
+
+jest.mock('../paint', () => ({
+  ...jest.requireActual('../paint'),
+  paint: jest.fn()
+}));
 
 jest.mock('../request', () => ({
   fetchAPI: jest.fn(),
@@ -277,6 +284,53 @@ describe('writing a marker to disk', () => {
         `<!-- mark:${id} note colour=yellow\\n@kj \\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ: Say which world\\.\\n-->world`
       )
     );
+  });
+});
+
+describe('hiding every mark', () => {
+  it('ACC-MARK-120-TOGGLE paints no mark range while hidden and paints it again when shown', async () => {
+    const id = '1b4e28ba-2fa1-41d2-883f-0016d3cca427';
+    const source = PAGE.replace(
+      'world',
+      `<!-- mark:${id} note colour=yellow -->world<!-- /mark:${id} -->`
+    );
+    const viewer = fakeViewer(source);
+    const analysis = analyse(source, {
+      scripting: false,
+      base: null,
+      extra: ''
+    });
+    const pageDocument = new DOMParser().parseFromString(
+      analysis.page,
+      'text/html'
+    );
+    // jsdom has no layout: the list only reads a range's top to place it.
+    Object.getPrototypeOf(pageDocument.createRange()).getBoundingClientRect =
+      () => ({ top: 0 }) as DOMRect;
+    viewer.page = {
+      window: { getSelection: () => null },
+      document: pageDocument,
+      analysis
+    };
+    viewer.showsSameText = () => true;
+    const controller = await controllerOf(viewer);
+    const paintedNow = (): Map<string, Range[]> => {
+      const calls = (paint as jest.Mock).mock.calls;
+      return calls[calls.length - 1][1];
+    };
+    expect(controller.visible).toBe(true);
+    expect(paintedNow().get('jp-ahv-yellow')).toHaveLength(1);
+
+    const changed = jest.fn();
+    controller.changed.connect(changed);
+    controller.visible = false;
+    expect(controller.visible).toBe(false);
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(paintedNow().size).toBe(0);
+
+    controller.visible = true;
+    expect(changed).toHaveBeenCalledTimes(2);
+    expect(paintedNow().get('jp-ahv-yellow')).toHaveLength(1);
   });
 });
 
