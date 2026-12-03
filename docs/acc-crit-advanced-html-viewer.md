@@ -897,6 +897,12 @@ the skill that lets an AI assistant mark, comment and watch the file on disk
   - test-tags: UNIT
   - log: 2026-09-29T20:02:36Z @kj added
   - log: 2026-09-29T20:11:10Z @kj closed
+- [x] `ACC-AGENT-128-REF-PATH` **Reference implementation path resolves** - LOW; the reference implementation path in .claude/CLAUDE.md names /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md, which exists
+  - evidence: commit 36dc1ec; defect DEF-AGENT-75; test -e /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md exits 0, the named SKILL.md exists
+  - test: test -e /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md
+  - test-tags: MANUAL
+  - log: 2026-12-03T12:50:25Z @kj added
+  - log: 2026-12-03T12:50:27Z @kj closed
 
 ## Review gates `REVIEW`
 
