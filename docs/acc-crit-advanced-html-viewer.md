@@ -897,13 +897,13 @@ the skill that lets an AI assistant mark, comment and watch the file on disk
   - test-tags: UNIT
   - log: 2026-09-29T20:02:36Z @kj added
   - log: 2026-09-29T20:11:10Z @kj closed
-- [x] `ACC-AGENT-128-REF-PATH` **Reference implementation path resolves** - LOW; the reference implementation path in .claude/CLAUDE.md names /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md, which exists
-  - evidence: commit 36dc1ec; defect DEF-AGENT-75-INSTRUCTIONS; test -e /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md exits 0, the named SKILL.md exists
+- [-] `ACC-AGENT-128-REF-PATH` **Reference implementation path resolves** - LOW; the reference implementation path in .claude/CLAUDE.md names /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md, which exists
   - test: test -e /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md
   - test-tags: MANUAL
   - log: 2026-12-03T12:50:25Z @kj added
   - log: 2026-12-03T12:50:27Z @kj closed
   - log: 2026-12-03T13:16:49Z @kj edited evidence "commit 36dc1ec; defect DEF-AGENT-75; test -e /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md exits 0, the named SKILL.md exists" -> "commit 36dc1ec; defect DEF-AGENT-75-INSTRUCTIONS; test -e /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md exits 0, the named SKILL.md exists"; reason: cite the full defect ids
+  - log: 2026-12-03T13:49:35Z @kj rejected: irrelevant; evidence retired: commit 36dc1ec; defect DEF-AGENT-75-INSTRUCTIONS; test -e /home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md exits 0, the named SKILL.md exists; reason: the owner ordered the vault reference removed on 2026-12-03; the line it asserted no longer exists
 
 ## Review gates `REVIEW`
 
