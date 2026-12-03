@@ -145,7 +145,7 @@ A command-line tool the extension ships (an entry point under `[project.scripts]
 - **Never inside the Python package** - the CI link check imports the package for every link in a
   Markdown file inside it, and fails without `jupyter_server`
 - **Reference implementation** -
-  `/home/lab/workspace/private/jupyterlab/jupyterlab_passkey_extension/.agents/skills/jupyterlab-passkey/SKILL.md`
+  `/home/lab/workspace/private/jupyterlab/jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md`
 
 ## Scope Control - graphify
 

@@ -552,6 +552,12 @@ the skill that lets an AI assistant mark, comment and watch the file on disk
   - root-cause: 2026-09-29T20:02:36Z @kj the skill was built to the earlier rule that it stays out of the wheel; the rule now maps it as wheel shared-data
   - log: 2026-09-29T20:02:36Z @kj added
   - log: 2026-09-29T20:11:10Z @kj closed
+- [x] `DEF-AGENT-75-INSTRUCTIONS` **Project instructions point at the removed jupyterlab_passkey_extension path** - MINOR; In .claude/CLAUDE.md, the Reference implementation bullet under Command-Line Tools and Their Agent Skill named /home/lab/workspace/private/jupyterlab/jupyterlab_passkey_extension/.agents/skills/jupyterlab-passkey/SKILL.md; the passkey extension was renamed to jupyterlab_vault_extension, so the path is stale and an agent following it finds nothing
+  - evidence: grep of .claude/CLAUDE.md finds jupyterlab_passkey_extension 0 times and the jupyterlab_vault_extension SKILL.md path 1 time; the named SKILL.md exists (8173 bytes); committed with this fix
+  - repro: read .claude/CLAUDE.md at the Reference implementation bullet: the named jupyterlab_passkey_extension directory no longer exists
+  - test-tags: MANUAL
+  - log: 2026-12-03T12:27:47Z @kj added
+  - log: 2026-12-03T12:27:51Z @kj closed: fixed: .claude/CLAUDE.md line 148 now names jupyterlab_vault_extension/.agents/skills/jupyterlab-vault-extension/SKILL.md
 
 ## Storage in the file `STORE`
 
