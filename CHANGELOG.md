@@ -2,6 +2,12 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.0.101] - 2026-12-03
+
+### Changed
+
+- Remove the stale `jupyterlab_passkey_extension` skill path from the project instructions after the extension was renamed to `jupyterlab_vault_extension`
+
 ## [1.0.100] - 2026-12-02
 
 ### Added
